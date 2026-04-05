@@ -1,0 +1,75 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="order-page" data-order-api="{{ url_for('api_order') }}">
+  <header class="order-hero animate-rise">
+    <h1>{{ t('nav_order') }}</h1>
+    <p class="order-lead">{{ t('hero_sub') }}</p>
+  </header>
+
+  <nav class="menu-tabs" role="tablist">
+    {% for cat_id in categories %}
+    {% set cat = menu[cat_id] %}
+    <button type="button" class="menu-tab {% if loop.first %}active{% endif %}" role="tab" data-tab="{{ cat_id }}" aria-selected="{{ 'true' if loop.first else 'false' }}">
+      <span class="tab-icon">{{ cat.icon }}</span>
+      <span class="tab-label">{{ t(cat.key) }}</span>
+    </button>
+    {% endfor %}
+  </nav>
+
+  {% for cat_id in categories %}
+  {% set cat = menu[cat_id] %}
+  <div class="menu-panel {% if loop.first %}active{% endif %}" data-panel="{{ cat_id }}" role="tabpanel">
+    <div class="menu-grid">
+      {% for it in cat['items'] %}
+      <article class="dish-card" data-id="{{ it.id }}" data-price="{{ it.price }}" data-icon="{{ cat.icon }}">
+        <div class="dish-glow"></div>
+        <div class="dish-media">
+          <img class="dish-photo" alt="{{ it.name[lang] }}" loading="lazy" />
+        </div>
+        <div class="dish-body">
+          <h3 class="dish-name">{{ it.name[lang] }}</h3>
+          <p class="dish-price">{{ it.price|money }} {{ t('currency') }}</p>
+          <button type="button" class="btn btn-small btn-add" data-add="{{ it.id }}">{{ t('add') }}</button>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <aside class="cart-dock" id="cartDock">
+    <button type="button" class="cart-toggle" id="cartToggle" aria-expanded="false">
+      <span class="cart-icon">🛒</span>
+      <span class="cart-label">{{ t('cart') }}</span>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <div class="cart-panel" id="cartPanel" hidden>
+      <h3>{{ t('cart') }}</h3>
+      <ul class="cart-list" id="cartList"></ul>
+      <p class="cart-total"><span>{{ t('total') }}:</span> <strong id="cartTotal">0</strong> {{ t('currency') }}</p>
+      <button type="button" class="btn btn-primary btn-block" id="openCheckout">{{ t('checkout') }}</button>
+    </div>
+  </aside>
+</div>
+
+
+
+<script type="application/json" id="menu-json">
+{{ menu | tojson }}
+</script>
+<script type="application/json" id="lang-json">"{{ lang }}"</script>
+<script>
+window.__I18N = {
+  empty_cart: {{ t('empty_cart')|tojson }},
+  remove: {{ t('remove')|tojson }},
+  currency: {{ t('currency')|tojson }},
+  total: {{ t('total')|tojson }},
+  booking_title: {{ t('booking_title')|tojson }},
+  err_name: {{ t('err_name')|tojson }},
+  err_phone: {{ t('err_phone')|tojson }},
+  err_guests: {{ t('err_guests')|tojson }},
+  err_booking_time: {{ t('err_booking_time')|tojson }},
+  err_submit: {{ t('err_submit')|tojson }}
+};
+</script>
+{% endblock %}
